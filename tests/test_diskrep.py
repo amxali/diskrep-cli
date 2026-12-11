@@ -53,6 +53,16 @@ class CliTest(unittest.TestCase):
             code = main([str(root), '--json', '--db', str(root / 'out.sqlite3')])
             self.assertEqual(code, 0)
 
+    def test_min_mb_drops_small_entries(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build_tree(root)
+            db = root / 'out.sqlite3'
+            code = main([str(root), '--min-mb', '1', '--db', str(db), '--no-store'])
+            self.assertEqual(code, 0)
+            conn = connect(db)
+            self.assertIsNone(latest_scan(conn))
+
     def test_bad_top_rejected(self):
         self.assertEqual(main(['.', '--top', '0', '--no-store']), 2)
 
